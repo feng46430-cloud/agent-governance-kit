@@ -29,8 +29,10 @@ flowchart LR
 | 静态卫生门禁 | [`cli/hygiene_gate.py`](cli/hygiene_gate.py) | 强检无 BOM/NUL 的严格 UTF-8、脱敏密钥与本机路径泄露检测、Markdown 相对死链、跨仓库 GitHub 404 与分支核验（`--repo-map`）、HTML 内联 `<script>` 语法校验（`node --check`）、Mermaid 中文单行长度（`<= 12`）、规则顶栏 `trigger: always_on` 锁、以及错题账本定量触发阈值。 |
 | 生命周期钩子守卫 | [`cli/hook_guard.py`](cli/hook_guard.py) | 1 套共享策略核心（拦截高危 Shell 命令、写入/补丁中的密钥与本机路径泄露、可配置隔离目录边界）+ 3 套薄宿主适配器：`agy`（标准输出 JSON `allow`/`deny`）、`codex`（退出码 `2` 硬阻断，覆盖 `apply_patch`/heredoc 写入）与 `git-pre-commit`。 |
 | 跨模型只读审计器 | [`cli/cross_model_whip.py`](cli/cross_model_whip.py) | 不绑厂商的只读审计封装（支持 `codex`、`claude`、`gemini` 或 `--custom-cmd` 任意本地/云端命令），强制 fail-closed 退出码（`0` 通过 / `3` 打回或格式异常 / `2` 触碰隔离边界 / `42` 上游限流），并签发绑定工作区指纹与输出摘要的 `[WHIP_TICKET]` 凭证。 |
+| 运行日志哨兵 | [`cli/log_sentinel.py`](cli/log_sentinel.py) | 通用运行/构建/服务日志扫描与持续监听工具，支持可配置噪音白名单、P0/P1/P2 去重汇总与自动截取 `-20/+5` 行上下文。 |
+| QA 用例单源校验器 | [`cli/testcase_gate.py`](cli/testcase_gate.py) | 机械化退出码 `0` 校验器：强检 RFC-4180 CSV ↔ Markdown 一致性、防未转义 `|` 撑爆表格，并拦截执行列（标题/前置/步骤/预期）中的代码黑话泄露。 |
 
-### 2. 可单选开放标准技能包（`skills/`，支持 `--skills` 按需装配）
+### 2. 可单选开放标准技能包（`skills/`，共 13 项，支持 `--skills` 按需装配）
 
 | 技能名 | 路径 | 用途 |
 | :--- | :--- | :--- |
@@ -42,6 +44,11 @@ flowchart LR
 | `readonly-release-gate` | [`skills/readonly-release-gate/SKILL.md`](skills/readonly-release-gate/SKILL.md) | 写审物理隔离 + 发版前 6 项核查清单（含视觉渲染截图肉眼核验）。 |
 | `mistake-flywheel` | [`skills/mistake-flywheel/SKILL.md`](skills/mistake-flywheel/SKILL.md) | 一键 4 步根因回溯（`A/B/C/D`）、合规错题入账与定量红队减负飞轮。 |
 | `rule-admission-filter` | [`skills/rule-admission-filter/SKILL.md`](skills/rule-admission-filter/SKILL.md) | 规则新增/修订 4 重滤网：机械优先路由、全域去重、反膨胀守恒与 SSOT 唯一落点。 |
+| `blackbox-ux-play` | [`skills/blackbox-ux-play/SKILL.md`](skills/blackbox-ux-play/SKILL.md) | 物理隔离黑箱首次体验诊断：适配任意 Web/桌面 UI/Demo/CLI 的不耐烦新用户排雷器。 |
+| `runtime-log-sentinel` | [`skills/runtime-log-sentinel/SKILL.md`](skills/runtime-log-sentinel/SKILL.md) | 后台静默运行/构建日志哨兵与零信任脱水协议（前复现人话、后技术定位硬分栏）。 |
+| `qa-testcase-gate` | [`skills/qa-testcase-gate/SKILL.md`](skills/qa-testcase-gate/SKILL.md) | 6 门禁软件 QA 用例设计 + 单源 CSV/MD 机械校验（`cli/testcase_gate.py`）+ 测试脚本硬契约。 |
+| `autopilot-loop` | [`skills/autopilot-loop/SKILL.md`](skills/autopilot-loop/SKILL.md) | 有界三阶段无人值守闭环：外源定标、受控红→绿、独立只读复审与连续打回硬熔断。 |
+| `multi-repo-release` | [`skills/multi-repo-release/SKILL.md`](skills/multi-repo-release/SKILL.md) | 多仓库单向发布拓扑、变更波及核查清单、公开仓脚手架与 6 步安全发布 SOP。 |
 
 ### 3. 模块化安装器与极简项目底盘
 
@@ -81,6 +88,8 @@ python -B -m unittest discover -s tests -v
 | 卫生门禁与安装器 | [`tests/test_governance_kit.py`](tests/test_governance_kit.py) | UTF-8/BOM/NUL、脱敏路径/密钥泄露、相对与跨仓 404、HTML 内联 `<script>` 语法（含 `data-src`/`data-type`）、Mermaid 中文 `<= 12`、顶栏锁、错题阈值、单选技能、处理器级原子合并、Codex 子目录钩子实跑、Git 钩子与 `AGENTS.md` 非破坏安装。 |
 | 生命周期钩子守卫 | [`tests/test_hook_guard.py`](tests/test_hook_guard.py) | AGY 标准输出 `deny`/`allow`（`run_command`、`write_to_file`、`replace_file_content`）、Codex 退出码 `2`（`rm -rf /`、`Bash` 内嵌 `apply_patch` 泄露、隔离边界）、Git `pre-commit` 红→绿。 |
 | 跨模型审计器 | [`tests/test_cross_model_whip.py`](tests/test_cross_model_whip.py) | Fail-closed 退出码 `3`（`FAIL`、格式/大小写不符、无证据裸 `PASS`）、退出码 `42` 限流、退出码 `2` 隔离边界、Git Diff 与非 ASCII 未跟踪文件指纹绑定、JSONL 用量账本。 |
+| 运行日志哨兵 | [`tests/test_log_sentinel.py`](tests/test_log_sentinel.py) | P0/P1 严重异常检出与 `-20/+5` 上下文截取、内置及自定义噪音过滤、增量 `--offset` 扫描与 `--mode tail` 停止模式自动收队。 |
+| QA 用例单源校验器 | [`tests/test_testcase_gate.py`](tests/test_testcase_gate.py) | CSV ↔ Markdown 单元格漂移、未转义 `|` 破坏列数、执行列代码黑话拦截与排查列放行、以及 UTF-8 BOM 单源同步全绿验证。 |
 
 ## 开源协议
 

@@ -323,6 +323,11 @@ class InstallerTests(unittest.TestCase):
         "isolated-probe",
         "feedback-digest",
         "cross-model-whip",
+        "blackbox-ux-play",
+        "runtime-log-sentinel",
+        "qa-testcase-gate",
+        "autopilot-loop",
+        "multi-repo-release",
     )
     WORKSPACE_PATHS = {
         "agy": Path(".agents") / "skills",

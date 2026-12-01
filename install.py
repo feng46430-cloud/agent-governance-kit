@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Cross-platform modular installer for Agent Governance Kit (v0.2).
+"""Cross-platform modular installer for Agent Governance Kit (v0.3).
 
 Supports:
-  1. Portable agentskills.io skills (all 8 or selective `--skills a,b`):
+  1. Portable agentskills.io skills (all 13 or selective `--skills a,b`):
        Workspace scope (--scope workspace, default):
          - agy / cursor / codex -> <dest>/.agents/skills/
          - claude               -> <dest>/.claude/skills/
@@ -67,9 +67,20 @@ KIT_SKILLS: tuple[str, ...] = (
     "isolated-probe",
     "feedback-digest",
     "cross-model-whip",
+    "blackbox-ux-play",
+    "runtime-log-sentinel",
+    "qa-testcase-gate",
+    "autopilot-loop",
+    "multi-repo-release",
 )
 
-GUARD_SCRIPTS: tuple[str, ...] = ("hygiene_gate.py", "hook_guard.py", "cross_model_whip.py")
+GUARD_SCRIPTS: tuple[str, ...] = (
+    "hygiene_gate.py",
+    "hook_guard.py",
+    "cross_model_whip.py",
+    "log_sentinel.py",
+    "testcase_gate.py",
+)
 MANAGED_HOOK_NAME = "agent-governance-guard"
 GIT_HOOK_MARKER = "# managed-by: agent-governance-kit"
 
